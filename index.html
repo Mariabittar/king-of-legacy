@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>King of Legacy: Rivals</title>
+    <style>
+        body { text-align: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; color: #fff; padding-top: 30px; }
+        .container { max-width: 600px; margin: 0 auto; background: #162447; padding: 20px; border-radius: 15px; box-shadow: 0 0 15px rgba(0,0,0,0.5); }
+        button { font-size: 18px; padding: 12px 24px; cursor: pointer; background: #e43f5a; color: white; border: none; border-radius: 8px; margin: 10px; transition: 0.2s; }
+        button:hover { background: #ff4a6a; transform: scale(1.05); }
+        .weapon-btn { background: #1f4068; }
+        .weapon-btn.selected { background: #00b4d8; border: 2px solid #fff; }
+        .stats { font-size: 20px; margin: 20px 0; display: flex; justify-content: space-around; background: #1f4068; padding: 10px; border-radius: 8px; }
+        #log { font-style: italic; color: #ffbc00; min-height: 40px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>👑 King of Legacy: Rivals 👑</h1>
+    <p>Choose your weapon, defeat the rival in 5 rounds, and claim your cash reward!</p>
+
+    <h3>Select Your Weapon:</h3>
+    <button class="weapon-btn selected" id="w1" onclick="selectWeapon('Katana', 15)">⚔️ Katana (Fast)</button>
+    <button class="weapon-btn" id="w2" onclick="selectWeapon('Greatsword', 25)">🪓 Greatsword (Heavy)</button>
+
+    <div class="stats">
+        <div>💰 Cash: $<span id="cash">0</span></div>
+        <div>🥊 Round: <span id="round">1</span>/5</div>
+    </div>
+
+    <div style="margin: 20px 0;">
+        <p>Your HP: <span id="playerHp">100</span> | Rival HP: <span id="rivalHp">100</span></p>
+    </div>
+
+    <button id="fightBtn" onclick="attackRival()">💥 ATTACK RIVAL!</button>
+
+    <p id="log">The rival is waiting... prepare to fight!</p>
+</div>
+
+<script>
+    let cash = 0;
+    let currentRound = 1;
+    let playerHp = 100;
+    let rivalHp = 100;
+    let selectedWeapon = "Katana";
+    let weaponDamage = 15;
+
+    function selectWeapon(name, dmg) {
+        selectedWeapon = name;
+        weaponDamage = dmg;
+        document.getElementById("w1").classList.remove("selected");
+        document.getElementById("w2").classList.remove("selected");
+        if(name === 'Katana') document.getElementById("w1").classList.add("selected");
+        if(name === 'Greatsword') document.getElementById("w2").classList.add("selected");
+        document.getElementById("log").innerText = "You equipped the " + name + "!";
+    }
+
+    function attackRival() {
+        if (currentRound > 5) return;
+
+        // Player attacks rival
+        let pDmg = Math.floor(Math.random() * weaponDamage) + 5;
+        rivalHp -= pDmg;
+        if (rivalHp < 0) rivalHp = 0;
+
+        // Rival attacks back if still alive
+        let rDmg = 0;
+        if (rivalHp > 0) {
+            rDmg = Math.floor(Math.random() * 15) + 5;
+            playerHp -= rDmg;
+            if (playerHp < 0) playerHp = 0;
+        }
+
+        document.getElementById("rivalHp").innerText = rivalHp;
+        document.getElementById("playerHp").innerText = playerHp;
+        document.getElementById("log").innerText = "You hit the rival for " + pDmg + " damage! Rival hit you back for " + rDmg + " damage.";
+
+        // Check Round Status
+        if (rivalHp <= 0) {
+            if (currentRound === 5) {
+                cash += 500;
+                document.getElementById("cash").innerText = cash;
+                document.getElementById("log").innerText = "🎉 YOU WON ALL 5 ROUNDS! You earned a $500 Legacy Cash bonus!";
+                document.getElementById("fightBtn").innerText = "GAME OVER (Victory!)";
+                document.getElementById("fightBtn").disabled = true;
+                currentRound = 5;
+            } else {
+                currentRound++;
+                playerHp = 100;
+                rivalHp = 100;
+                document.getElementById("round").innerText = currentRound;
+                document.getElementById("playerHp").innerText = playerHp;
+                document.getElementById("rivalHp").innerText = rivalHp;
+                document.getElementById("log").innerText = "💥 Rival defeated! Moving to Round " + currentRound + "!";
+            }
+        } else if (playerHp <= 0) {
+            document.getElementById("log").innerText = "❌ You got knocked out by the rival! Refresh to retry the challenge.";
+            document.getElementById("fightBtn").innerText = "Defeated!";
+            document.getElementById("fightBtn").disabled = true;
+        }
+    }
+</script>
+
+</body>
+</html>
